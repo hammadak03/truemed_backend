@@ -1,18 +1,24 @@
-# Use a lightweight Python version
-FROM python:3.10-slim
+# Use Python 3.10
+FROM python:3.10
 
-# Set working directory
-WORKDIR /app
+# Set up a new user named "user" with user ID 1000
+RUN useradd -m -u 1000 user
 
-# Install system dependencies required for OpenCV
-RUN apt-get update && apt-get install -y libgl1-mesa-glx libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+# Switch to the "user" user
+USER user
 
-# Copy requirements and install
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Set home to the user's home directory
+ENV HOME=/home/user \
+	PATH=/home/user/.local/bin:$PATH
 
-# Copy your code, models, and reference images
-COPY . .
+# Set the working directory to the user's home directory
+WORKDIR $HOME/app
 
-# Run the app
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "10000"]
+# Copy the current directory contents into the container at $HOME/app setting the owner to the user
+COPY --chown=user . $HOME/app
+
+# Install requirements
+RUN pip install --no-cache-dir --upgrade -r requirements.txt
+
+# Run the application on port 7860
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860"]
