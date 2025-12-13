@@ -82,7 +82,7 @@ Accepts an image and medicine name, runs the AI pipeline, and returns an authent
 ```json
 {
   "status": "success",
-  "verdict": "AUTHENTIC",
+  "verdict": "COUNTERFEIT",
   "passed_rois": 5,
   "total_rois": 6,
   "details": [
